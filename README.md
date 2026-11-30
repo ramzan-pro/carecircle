@@ -150,10 +150,14 @@ End-to-end API tests (re-seed the demo family): family tree history, upload → 
 
 ## Deploying (public URL)
 
-| Part | Suggested host | Notes |
+All free tiers:
+
+| Part | Host | Notes |
 |---|---|---|
-| Backend + Postgres | **Render** using `render.yaml` (Docker, `backend/Dockerfile`) | Enter `AI_BASE_URL`, `AI_API_KEY`, `FRONTEND_URL`, `BACKEND_URL` as secret environment settings. Health check: `/api/health`. |
-| Frontend | **Vercel** (root directory `frontend`) | Set `BACKEND_INTERNAL_URL` to the backend's public URL; the browser only talks to the frontend, which forwards `/api/*`. |
+| Website + public URL | **Vercel** (root directory `frontend`) | Set `BACKEND_INTERNAL_URL` to the backend URL; the browser only talks to the website, which forwards `/api/*`. |
+| Backend | **Render** free web service via `render.yaml` (Docker, `backend/Dockerfile`) | Secret settings: `DATABASE_URL`, `AI_BASE_URL`, `AI_API_KEY`, `FRONTEND_URL`, `BACKEND_URL`. Health check `/api/health`. |
+| Database | **Neon** free Postgres | Paste its connection string as `DATABASE_URL`; tables are created on first start. |
+| Keep-awake | `.github/workflows/keep-awake.yml` | Set the repo variable `BACKEND_URL`; pings the backend every 10 minutes so the free plan does not sleep. |
 
 Long agent work (discussion points, weekly menu, daily run, document reading) runs as background jobs, so no web request waits more than a few seconds. CI (`.github/workflows/ci.yml`) runs the backend tests (offline AI mode) and the frontend lint + build on every push.
 
