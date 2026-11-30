@@ -109,7 +109,10 @@ class Settings(BaseSettings):
 
     @property
     def storage(self) -> str:
-        return self.storage_provider or ("db" if self.serverless else "local")
+        # serverless hosts have no lasting, writable disk: "local" cannot work there, so use the database
+        if self.serverless and self.storage_provider in ("", "local"):
+            return "db"
+        return self.storage_provider or "local"
 
     @property
     def upload_limit_mb(self) -> int:
