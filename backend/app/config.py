@@ -37,8 +37,16 @@ class Settings(BaseSettings):
     jwt_secret: str = "change-me-in-env"
     jwt_expiry_minutes: int = 60 * 12
 
+    # --- Hosting mode ---
+    # "server": one always-on process (Docker, Render, this PC) — long AI work runs in the background.
+    # "serverless": Vercel functions — AI work runs inside the request, files go in the database,
+    #               the daily agents are started by Vercel Cron. Auto-selected when VERCEL=1.
+    vercel: str = ""  # set by Vercel itself
+    hosting_mode: str = ""  # server | serverless (empty = auto)
+    max_upload_mb: int = 0  # 0 = auto: 15 MB on a server, 4 MB on Vercel (its request size limit)
+
     # --- Storage ---
-    storage_provider: str = "local"  # local | supabase
+    storage_provider: str = ""  # local | db | supabase (empty = local on a server, db on Vercel)
     storage_bucket: str = "family-health-documents"
     local_storage_dir: str = str(BACKEND_DIR / "storage")
     supabase_url: str = ""
@@ -94,6 +102,22 @@ class Settings(BaseSettings):
             return own
         fast_agents = {"weather", "notification"}
         return self.ai_model_fast if agent in fast_agents else self.ai_model_main
+
+    @property
+    def serverless(self) -> bool:
+        return (self.hosting_mode or ("serverless" if self.vercel else "server")) == "serverless"
+
+    @property
+    def storage(self) -> str:
+        return self.storage_provider or ("db" if self.serverless else "local")
+
+    @property
+    def upload_limit_mb(self) -> int:
+        return self.max_upload_mb or (4 if self.serverless else 15)
+
+    @property
+    def scheduler_on(self) -> bool:
+        return self.enable_scheduler and not self.serverless
 
     @property
     def sqlalchemy_url(self) -> str:

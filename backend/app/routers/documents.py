@@ -30,6 +30,14 @@ def _extract_bg(doc_id: int) -> None:
         db.close()
 
 
+def _schedule_extract(background: BackgroundTasks, doc_id: int) -> None:
+    """Server: read the document after responding. Serverless (Vercel): read it now, inside this request."""
+    if get_settings().serverless:
+        _extract_bg(doc_id)
+    else:
+        background.add_task(_extract_bg, doc_id)
+
+
 def _doc_out(db: Session, d: MedicalDocument) -> dict:
     out = to_dict(d, exclude={"storage_path"})
     ext = db.scalar(select(ExtractedMedicalData).where(ExtractedMedicalData.document_id == d.id)
@@ -50,8 +58,9 @@ async def upload(background: BackgroundTasks, member_id: int = Form(...), visit_
     if mime not in ALLOWED:
         raise HTTPException(400, "Upload a PDF, JPG, PNG or WEBP file")
     data = await file.read()
-    if len(data) > MAX_BYTES:
-        raise HTTPException(400, "File is larger than 15 MB")
+    limit = get_settings().upload_limit_mb
+    if len(data) > limit * 1024 * 1024:
+        raise HTTPException(400, f"File is larger than {limit} MB. Please upload a smaller photo or PDF.")
     path = get_storage().save(user.family_id, file.filename or "document", data)
     doc = MedicalDocument(family_id=user.family_id, member_id=m.id, visit_id=visit_id, filename=file.filename or "document",
                           storage_path=path, mime_type=mime, size_bytes=len(data), status="extracting",
@@ -60,7 +69,7 @@ async def upload(background: BackgroundTasks, member_id: int = Form(...), visit_
     db.flush()
     audit(db, user, "upload", "document", doc.id, {"member_id": m.id, "mime": mime})
     db.commit()
-    background.add_task(_extract_bg, doc.id)
+    _schedule_extract(background, doc.id)
     return _doc_out(db, doc)
 
 
@@ -90,7 +99,7 @@ def upload_sample(body: dict, background: BackgroundTasks, user: User = Depends(
     db.flush()
     audit(db, user, "upload_sample", "document", doc.id, {"member_id": m.id})
     db.commit()
-    background.add_task(_extract_bg, doc.id)
+    _schedule_extract(background, doc.id)
     return _doc_out(db, doc)
 
 
@@ -115,7 +124,7 @@ def re_extract(doc_id: int, background: BackgroundTasks, user: User = Depends(ai
     d = owned(db.get(MedicalDocument, doc_id), user, "Document")
     d.status = "extracting"
     db.commit()
-    background.add_task(_extract_bg, d.id)
+    _schedule_extract(background, d.id)
     return {"ok": True}
 
 

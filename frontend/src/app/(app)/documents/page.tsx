@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { FileText, Loader2, Upload } from "lucide-react";
-import { api, fmtDate } from "@/lib/api";
+import { api, fmtDate, shrinkImage } from "@/lib/api";
 import type { Doc, Member, Visit } from "@/lib/types";
 import { useAction, useApi } from "@/lib/useApi";
 import { Badge, Button, Card, CardTitle, Empty, ErrorNote, Field, PageHeader, Select, Spinner } from "@/components/ui";
@@ -79,7 +79,7 @@ function DocumentsView() {
             const fd = new FormData();
             fd.append("member_id", memberId);
             if (visitId) fd.append("visit_id", visitId);
-            fd.append("file", file);
+            fd.append("file", await shrinkImage(file)); // big phone photos are shrunk before upload
             await api("/api/documents", { method: "POST", body: fd });
             if (fileRef.current) fileRef.current.value = "";
             await docs.reload();

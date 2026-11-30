@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { AlertTriangle, CheckCircle2, ExternalLink, Plus, RefreshCw, Trash2 } from "lucide-react";
-import { api, fmtDate } from "@/lib/api";
+import { api, apiHref, fmtDate } from "@/lib/api";
 import type { Doc, Extraction, Member } from "@/lib/types";
 import { useAction, useApi } from "@/lib/useApi";
 import { Badge, Button, Card, CardTitle, cn, ErrorNote, Field, FlagBadge, Input, PageHeader, Select, Spinner } from "@/components/ui";
@@ -42,7 +42,7 @@ export default function DocumentReview({ params }: { params: Promise<{ id: strin
     <div>
       <PageHeader title={doc.filename} subtitle={`Uploaded ${fmtDate(doc.uploaded_at, true)}${doc.extraction?.model ? ` · read by ${doc.extraction.model}` : ""}`}
         action={<div className="flex gap-2">
-          {doc.file_url && <a href={doc.file_url} target="_blank" rel="noreferrer"><Button variant="secondary"><ExternalLink className="h-4 w-4" /> Open original</Button></a>}
+          {doc.file_url && <a href={apiHref(doc.file_url)} target="_blank" rel="noreferrer"><Button variant="secondary"><ExternalLink className="h-4 w-4" /> Open original</Button></a>}
           {doc.status !== "extracting" && <Button variant="secondary" loading={act.busy} onClick={() => act.run(async () => {
             if (verified && !confirm("Read this document again? When you save the new reading, it replaces the medicines and results saved from this document.")) return;
             await api(`/api/documents/${id}/extract`, { method: "POST" }); setX(null); setResult(null); d.reload();

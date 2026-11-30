@@ -17,4 +17,3 @@ pypdfium2==4.30.1
 pillow==11.2.1
 apscheduler==3.11.0
 reportlab==4.4.1
-pytest==8.3.5

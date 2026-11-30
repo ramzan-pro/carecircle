@@ -140,12 +140,18 @@ def job_status(job_id: str, user: User = Depends(current_user)):
     return j
 
 
-@router.post("/cron/daily")
-def cron_daily(x_cron_secret: str = Header(default=""), db: Session = Depends(get_db)):
-    """External scheduler entry point (e.g. Vercel Cron). Protected by CRON_SECRET."""
-    if x_cron_secret != get_settings().cron_secret:
+@router.api_route("/cron/daily", methods=["GET", "POST"])
+def cron_daily(x_cron_secret: str = Header(default=""), authorization: str = Header(default="")):
+    """Scheduler entry point. Vercel Cron calls it with `Authorization: Bearer <CRON_SECRET>`;
+    other schedulers can send the `X-Cron-Secret` header."""
+    import hmac
+
+    from ..main import run_daily_all
+    secret = get_settings().cron_secret
+    given = x_cron_secret or (authorization[7:] if authorization.lower().startswith("bearer ") else "")
+    if not secret or secret == "change-me-in-env" or not hmac.compare_digest(given, secret):
         raise HTTPException(403, "Forbidden")
-    return {"families": [run_daily(db, f)["workflow_run"] for f in db.scalars(select(Family))]}
+    return {"workflow_runs": run_daily_all()}
 
 
 @router.get("/system/llm")

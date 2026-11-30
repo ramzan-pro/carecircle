@@ -64,6 +64,35 @@ class SupabaseStorage:
         return s.supabase_url.rstrip("/") + "/storage/v1" + r.json()["signedURL"]
 
 
+class DbStorage:
+    """Files kept in Postgres (stored_files table). For serverless hosts such as Vercel, which have no lasting disk."""
+
+    def save(self, family_id: int, filename: str, data: bytes) -> str:
+        from .db import SessionLocal
+        from .models import StoredFile
+        safe = "".join(c for c in filename if c.isalnum() or c in "._-")[-80:] or "file"
+        rel = f"family_{family_id}/{uuid.uuid4().hex}_{safe}"
+        with SessionLocal() as db:
+            db.add(StoredFile(path=rel, family_id=family_id, data=data))
+            db.commit()
+        return rel
+
+    def read(self, rel: str) -> bytes:
+        from .db import SessionLocal
+        from .models import StoredFile
+        with SessionLocal() as db:
+            f = db.get(StoredFile, rel)
+            if f is None:
+                raise FileNotFoundError(rel)
+            return bytes(f.data)
+
+    def signed_url(self, rel: str, document_id: int) -> str:
+        s = get_settings()
+        token = jwt.encode({"doc": document_id, "path": rel, "exp": int(time.time()) + s.signed_url_ttl_seconds},
+                           s.jwt_secret, algorithm="HS256")
+        return f"/api/documents/{document_id}/file?token={token}"
+
+
 _storage = None
 
 
@@ -71,5 +100,7 @@ def get_storage():
     global _storage
     if _storage is None:
         s = get_settings()
-        _storage = SupabaseStorage() if s.storage_provider == "supabase" else LocalStorage(s.local_storage_dir)
+        kind = s.storage
+        _storage = (SupabaseStorage() if kind == "supabase" else DbStorage() if kind == "db"
+                    else LocalStorage(s.local_storage_dir))
     return _storage

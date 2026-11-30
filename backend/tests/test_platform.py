@@ -103,6 +103,32 @@ def test_ai_call_budget_per_step():
         db.close()
 
 
+def test_cron_requires_secret(client):
+    s = get_settings()
+    old = s.cron_secret
+    s.cron_secret = "test-cron-secret-123"
+    try:
+        assert client.get("/api/cron/daily").status_code == 403
+        assert client.get("/api/cron/daily", headers={"Authorization": "Bearer wrong"}).status_code == 403
+        assert client.get("/api/health").json()["ok"]
+    finally:
+        s.cron_secret = old
+
+
+def test_storage_round_trip():
+    from app.storage import get_storage
+    from app.models import Family
+    with SessionLocal() as db:
+        fam = Family(name="Storage test family", is_synthetic=True)
+        db.add(fam)
+        db.commit()
+        fid = fam.id
+    st = get_storage()
+    path = st.save(fid, "sample.pdf", b"%PDF-1.4 test bytes")
+    assert st.read(path) == b"%PDF-1.4 test bytes"
+    assert st.signed_url(path, 1).startswith(("/api/documents/1/file?token=", "http"))
+
+
 def test_registration_switch(client):
     s = get_settings()
     s.allow_registration = False

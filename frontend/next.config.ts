@@ -6,6 +6,9 @@ const BACKEND = process.env.BACKEND_INTERNAL_URL || "http://127.0.0.1:8001";
 
 const nextConfig: NextConfig = {
   async rewrites() {
+    // On Vercel the browser calls the backend directly (NEXT_PUBLIC_API_URL); only forward when a backend
+    // address is configured, never to this machine's 127.0.0.1.
+    if (process.env.VERCEL && !process.env.BACKEND_INTERNAL_URL) return [];
     return [{ source: "/api/:path*", destination: `${BACKEND}/api/:path*` }];
   },
   // Let phones/tablets on the home network load the dev server (comma-separated hosts/IPs).

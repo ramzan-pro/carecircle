@@ -78,6 +78,29 @@ export async function download(path: string, filename: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/** Make a backend path (e.g. a signed document link "/api/documents/…") absolute when the backend is elsewhere. */
+export function apiHref(path: string) {
+  return path.startsWith("/") ? `${API_URL}${path}` : path;
+}
+
+/** Shrink large photos before upload (hosted backends limit request size); PDFs are sent unchanged. */
+export async function shrinkImage(file: File, maxSide = 2400, maxBytes = 1_500_000): Promise<File> {
+  if (!file.type.startsWith("image/") || file.size <= maxBytes) return file;
+  try {
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bmp.width * scale);
+    canvas.height = Math.round(bmp.height * scale);
+    canvas.getContext("2d")!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.88));
+    if (!blob || blob.size >= file.size) return file;
+    return new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" });
+  } catch {
+    return file;
+  }
+}
+
 export function fmtDate(s?: string | null, withTime = false) {
   if (!s) return "—";
   const d = new Date(s.length === 10 ? s + "T00:00:00" : s);
