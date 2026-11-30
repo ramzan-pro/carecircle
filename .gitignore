@@ -1,0 +1,32 @@
+﻿# --- secrets: never commit ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+backend/ACCOUNT_PASSWORD_RESET.txt
+
+# --- local data (uploaded medical documents, database files) ---
+backend/storage/
+*.sqlite
+*.db
+
+# --- Python ---
+backend/.venv/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+
+# --- Node / Next.js ---
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+*.tsbuildinfo
+
+# --- editor / tool local settings ---
+.claude/settings.local.json
+.vscode/
+.idea/
+*.log
+Thumbs.db
+.DS_Store

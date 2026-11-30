@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Family Health Companion PRD v1.1</title>
+<style>
+  @page {
+    size: A4;
+    margin: 16mm 14mm 18mm 14mm;
+    @bottom-left { content: "Family Health Companion | Product Requirements Document"; font: 8pt Arial, sans-serif; color: #6b7785; }
+    @bottom-right { content: "Page " counter(page); font: 8pt Arial, sans-serif; color: #6b7785; }
+  }
+  @page :first { @bottom-left { content: none; } @bottom-right { content: none; } }
+  :root { --navy:#17324d; --teal:#1f7a6d; --line:#d5dee6; --zebra:#f3f6f9; --muted:#5b6876; --new:#e8f5f2; }
+  * { box-sizing: border-box; }
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 9.6pt; color: #2b3540; line-height: 1.45; margin: 0; background:#fff; }
+  h1 { color: var(--navy); font-size: 20pt; margin: 18px 0 8px; break-after: avoid; }
+  h2 { color: var(--teal); font-size: 12.5pt; margin: 14px 0 6px; break-after: avoid; }
+  h3 { color: var(--navy); font-size: 10.5pt; margin: 10px 0 4px; break-after: avoid; }
+  p { margin: 4px 0 6px; }
+  ul { margin: 4px 0 8px; padding-left: 18px; }
+  li { margin: 2px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 8.8pt; }
+  th { background: var(--navy); color: #fff; text-align: left; padding: 6px 8px; font-weight: bold; }
+  td { border: 1px solid var(--line); padding: 5px 8px; vertical-align: top; }
+  tr:nth-child(even) td { background: var(--zebra); }
+  tr { break-inside: avoid; }
+  pre { background: #f3f6f9; border: 1px solid var(--line); padding: 8px 10px; font-size: 7.8pt; line-height: 1.35; white-space: pre-wrap; }
+  .note { margin: 6px 0 10px; }
+  .new { display: inline-block; background: var(--teal); color: #fff; font-size: 6.8pt; font-weight: bold; padding: 1px 5px; border-radius: 3px; vertical-align: middle; margin-left: 6px; letter-spacing: .3px; }
+  .newblock { background: var(--new); border-left: 3px solid var(--teal); padding: 6px 10px; margin: 6px 0 10px; }
+  tr.newrow td { background: var(--new) !important; }
+  .cover { height: 260mm; display: flex; flex-direction: column; justify-content: center; text-align: center; break-after: page; }
+  .cover h1 { font-size: 30pt; margin: 0 0 10px; line-height: 1.15; }
+  .cover .sub { color: var(--muted); font-size: 12.5pt; margin-bottom: 36px; }
+  .cover table { width: 75%; margin: 0 auto 60px; font-size: 9.5pt; text-align: left; }
+  .cover td:first-child { background: #e6eef4; font-weight: bold; width: 38%; }
+  .cover tr:nth-child(even) td:last-child { background: #fff; }
+  .vision h2 { text-align: left; }
+  .vision p { font-size: 12pt; color: var(--muted); }
+  .end { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 6px; font-size: 8pt; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <h1>FAMILY HEALTH<br>COMPANION</h1>
+  <div class="sub">AI-Powered Family Healthcare Management Platform</div>
+  <table>
+    <tr><td>Document type</td><td>Product Requirements Document (PRD)</td></tr>
+    <tr><td>Version</td><td>1.1</td></tr>
+    <tr><td>Status</td><td>Proposed – Hackathon MVP</td></tr>
+    <tr><td>Product category</td><td>Agentic AI / Digital Healthcare</td></tr>
+    <tr><td>Initial account model</td><td>One login per family, multiple member profiles</td></tr>
+  </table>
+  <div class="vision">
+    <h2>Product vision</h2>
+    <p>One family. One health history. One intelligent platform that helps every family member stay informed, organized, and proactive about their health.</p>
+  </div>
+</section>
+
+<h2>Revision history</h2>
+<table>
+  <tr><th style="width:12%">Version</th><th>Changes</th></tr>
+  <tr><td>1.0</td><td>Initial PRD.</td></tr>
+  <tr class="newrow"><td>1.1</td><td>Added: pre-visit doctor summary built from the member's records and family tree, with discussion points and post-visit capture (§3.4–3.5); family medical history on the family tree (§2.1–2.2); food references grouped by fruits, vegetables, nuts/seeds, meat/fish/eggs/dairy and grains/legumes (§5.1); medicine-based nutrient guidance (§5.3); weekly family meal menu for all age groups (§5.4); configurable LLM access through the SSI LiteLLM gateway with Claude Sonnet 5.5 / Claude Haiku and per-agent model selection (§8.2). Updated agents, database, notifications, safety rules, MVP scope, roadmap, acceptance criteria and metrics to match. Sections marked <span class="new">NEW</span> are new or changed in v1.1.</td></tr>
+</table>
+
+<h1>1. Executive Summary</h1>
+<p>Family Health Companion is an AI-powered platform that enables families to manage medical records, doctor visits, laboratory reports, prescriptions, and personalized wellness recommendations through one centralized account.</p>
+<p>Initially, one family has one login. The account owner can add multiple family members, each with an independent medical profile and health history. Specialized AI agents extract information from uploaded documents, organize verified health information, prepare a summary before each doctor visit, suggest suitable nutrition and a weekly family meal menu, monitor relevant environmental factors, and generate personalized reminders.</p>
+<p><b>Product positioning:</b> A family healthcare management and preventive wellness platform—not an AI doctor.</p>
+
+<h2>1.1 Product objectives</h2>
+<ul>
+  <li>Maintain centralized family health records with separate profiles for each member.</li>
+  <li>Organize doctor visits by date, doctor name, specialty, and follow-up date.</li>
+  <li>Extract structured information from uploaded prescriptions and test reports.</li>
+  <li>Maintain a traceable medical history with original documents.</li>
+  <li>Generate personalized food and nutrition recommendations using verified information.</li>
+  <li>Provide proactive, relevant health reminders and appointment notifications.</li>
+  <li>Demonstrate genuine multi-agent AI collaboration and tool execution.</li>
+  <li><b>Pre-visit doctor summary</b> <span class="new">NEW</span> — whenever a family member visits a doctor, generate a short summary from that member's previous records and the family tree (family medical history), highlighting the main points to discuss with the doctor, and record afterwards what was discussed.</li>
+  <li><b>Weekly family meal menu</b> <span class="new">NEW</span> — share a weekly menu built from the family tree: one generic menu that all age groups in the family can eat, with small adjustments per member.</li>
+  <li><b>Medicine-based nutrient guidance</b> <span class="new">NEW</span> — based on the medicines a doctor has prescribed, look up the nutrients those medicines are known to affect and suggest fruits, vegetables, nuts, meats and other foods accordingly, including food–medicine cautions.</li>
+</ul>
+
+<h1>2. Users, Accounts and Family Management</h1>
+<p>The initial release supports one account/login per family. The account owner creates the family and adds individual member profiles. Every medical document, appointment, result, and recommendation must be associated with the correct member.</p>
+
+<h2>2.1 Family member profile fields</h2>
+<table>
+  <tr><th style="width:28%">Field</th><th>Description</th></tr>
+  <tr><td>Full name</td><td>Member's legal or preferred name</td></tr>
+  <tr><td>Date of birth</td><td>Used to calculate age and age group, and to support age-appropriate reminders and meal adjustments</td></tr>
+  <tr><td>Gender</td><td>Profile information where relevant</td></tr>
+  <tr><td>Relationship</td><td>Father, mother, spouse, son, daughter, sibling, grandparent, other</td></tr>
+  <tr><td>Blood group</td><td>Optional blood group</td></tr>
+  <tr><td>Height / weight</td><td>Optional measurements with dates</td></tr>
+  <tr><td>Allergies</td><td>Known food, medicine, or other allergies</td></tr>
+  <tr><td>Existing conditions</td><td>Conditions documented by a clinician or confirmed by the user</td></tr>
+  <tr><td>Emergency contact</td><td>Optional emergency contact details</td></tr>
+  <tr><td>Dietary preferences</td><td>Vegetarian, non-vegetarian, food restrictions, organic preference</td></tr>
+  <tr class="newrow"><td>Current medications <span class="new">NEW</span></td><td>Active medicines as recorded from verified prescriptions or entered by the user (generic name, strength, schedule, start/end date, prescribing doctor)</td></tr>
+  <tr class="newrow"><td>Family medical history <span class="new">NEW</span></td><td>Conditions among blood relatives (e.g. diabetes, hypertension, heart disease, cancer, thyroid disease), with relationship, approximate age of onset if known, and source (user-reported or documented)</td></tr>
+  <tr class="newrow"><td>Regional cuisine / budget <span class="new">NEW</span></td><td>Family-level setting used by the weekly meal menu (e.g. Pakistani / South Asian home cooking, weekly grocery budget)</td></tr>
+</table>
+
+<h2>2.2 Family tree</h2>
+<p>The portal should provide a visual family tree or relationship view. The first release can use a simple member-card layout with relationship labels; a more advanced genealogical tree can be introduced later.</p>
+<div class="newblock">
+  <b>Family tree as health data</b> <span class="new">NEW</span>
+  <ul>
+    <li>The tree can include relatives who are not active members (for example grandparents or deceased relatives) with only name, relationship, known conditions and age of onset—no full medical profile required.</li>
+    <li>Conditions recorded on a relative are linked to every blood relative in the tree, so the system can show "family history" for any member (e.g. "father and paternal grandfather: type 2 diabetes").</li>
+    <li>Relationship degree (first-degree: parent, sibling, child; second-degree: grandparent, aunt, uncle) is stored so summaries can report it accurately.</li>
+    <li>Spouses and in-laws are kept in the tree but are not treated as blood relatives for family history.</li>
+    <li>The tree also gives the member list and ages used to build the weekly family meal menu (§5.4).</li>
+  </ul>
+</div>
+<p>Future enhancement: separate logins and granular permissions for individual family members.</p>
+
+<h1>3. Doctor Visits and Medical Records</h1>
+<h2>3.1 Supported documents</h2>
+<ul>
+  <li>Doctor prescriptions (PDF, JPG, PNG).</li>
+  <li>Blood and urine test reports.</li>
+  <li>X-ray, ultrasound, and other imaging reports.</li>
+  <li>Other laboratory and clinical documents.</li>
+</ul>
+
+<h2>3.2 Doctor visit fields</h2>
+<table>
+  <tr><th style="width:28%">Field</th><th>Example / requirement</th></tr>
+  <tr><td>Family member</td><td>Select the member whose record this is</td></tr>
+  <tr><td>Visit date</td><td>Date of doctor visit</td></tr>
+  <tr><td>Doctor name</td><td>Name as entered or extracted</td></tr>
+  <tr><td>Doctor specialty</td><td>Selected from configurable dropdown</td></tr>
+  <tr><td>Hospital / clinic</td><td>Optional provider name</td></tr>
+  <tr><td>Reason for visit <span class="new">NEW</span></td><td>Symptoms or concerns the member wants to raise (user-entered)</td></tr>
+  <tr><td>Prescription</td><td>Uploaded document attachment</td></tr>
+  <tr><td>Diagnosis</td><td>Only as documented by the doctor</td></tr>
+  <tr><td>Points discussed <span class="new">NEW</span></td><td>Checklist from the pre-visit summary, marked discussed / not discussed, plus doctor's answers and instructions (§3.5)</td></tr>
+  <tr><td>Follow-up date</td><td>Optional reminder date</td></tr>
+  <tr><td>Notes</td><td>Additional user-entered context</td></tr>
+</table>
+
+<h2>3.3 Doctor specialty dropdown</h2>
+<table>
+  <tr><th style="width:28%">Category</th><th>Specialty options</th></tr>
+  <tr><td>General</td><td>General Physician</td></tr>
+  <tr><td>Heart</td><td>Cardiologist</td></tr>
+  <tr><td>Bones</td><td>Orthopedic</td></tr>
+  <tr><td>Brain / nerves</td><td>Neurologist</td></tr>
+  <tr><td>Stomach</td><td>Gastroenterologist</td></tr>
+  <tr><td>Kidneys</td><td>Nephrologist</td></tr>
+  <tr><td>Urinary</td><td>Urologist</td></tr>
+  <tr><td>Hormones</td><td>Endocrinologist</td></tr>
+  <tr><td>Skin</td><td>Dermatologist</td></tr>
+  <tr><td>Eyes</td><td>Ophthalmologist</td></tr>
+  <tr><td>ENT</td><td>ENT Specialist</td></tr>
+  <tr><td>Child</td><td>Pediatrician</td></tr>
+  <tr><td>Women's health</td><td>Gynecologist</td></tr>
+  <tr><td>Dental</td><td>Dentist</td></tr>
+  <tr><td>Other</td><td>Other Specialist</td></tr>
+</table>
+<p>The specialty list must be maintained as configurable master data so an administrator can add or update categories. Each specialty should also map to the record types most relevant to it (for example Cardiologist → blood pressure, lipid profile, ECG reports, heart-related family history), which the pre-visit summary uses to filter content.</p>
+
+<h2>3.4 Pre-visit doctor summary (Visit Brief) <span class="new">NEW</span></h2>
+<p>Whenever a family member is going to see a doctor, the platform generates a one-page Visit Brief from that member's previous records and the family tree. The member can read it before the visit and show or share it with the doctor.</p>
+<h3>Triggers</h3>
+<ul>
+  <li>An upcoming appointment or follow-up is created for the member (brief prepared automatically 24 hours before, or at a user-set time).</li>
+  <li>The user taps "Prepare for doctor visit" and selects the member, specialty and, optionally, the doctor.</li>
+</ul>
+<h3>Contents</h3>
+<table>
+  <tr><th style="width:28%">Section</th><th>What it shows</th></tr>
+  <tr><td>Member snapshot</td><td>Name, age, gender, blood group, height/weight (latest, dated), allergies, verified existing conditions</td></tr>
+  <tr><td>Reason for visit</td><td>Symptoms or concerns the member entered, with when they started</td></tr>
+  <tr><td>Current medications</td><td>Active medicines exactly as recorded, with schedule, start date and prescribing doctor</td></tr>
+  <tr><td>Relevant recent results</td><td>Latest lab values relevant to the specialty, with units, printed reference range, date and trend versus the previous value; values outside the printed range are highlighted, not interpreted</td></tr>
+  <tr><td>Previous visits</td><td>Last visits to the same doctor or specialty: date, documented diagnosis, instructions given, and follow-up items still open</td></tr>
+  <tr><td>Family medical history</td><td>Relevant conditions among blood relatives from the family tree, with relationship and degree (e.g. "Mother – hypertension (first-degree)")</td></tr>
+  <tr><td>Changes since last visit</td><td>New results, new or stopped medicines, weight change, new documents uploaded</td></tr>
+  <tr><td>Points to discuss with the doctor</td><td>A prioritized checklist (see below)</td></tr>
+  <tr><td>Sources</td><td>Every item links to its original document or entry and shows its provenance label (doctor-documented, extracted, user-confirmed, user-reported)</td></tr>
+</table>
+<h3>Main points to highlight (discussion checklist)</h3>
+<p>The Visit Summary Agent builds the checklist only from recorded data, using these rules:</p>
+<ul>
+  <li>Open follow-up items or pending tests from earlier visits.</li>
+  <li>Lab values outside the printed reference range, or a notable change since the previous result.</li>
+  <li>Symptoms or concerns the member entered for this visit.</li>
+  <li>Side effects or problems the member logged against a current medicine.</li>
+  <li>Medicine–nutrient or food–medicine cautions found under §5.3 ("Ask whether vitamin B12 should be checked while on metformin").</li>
+  <li>Medicines prescribed by different doctors that the current doctor may not know about.</li>
+  <li>Family history relevant to the specialty ("Father and grandfather have type 2 diabetes—ask whether screening is needed").</li>
+  <li>Age-based routine checks or vaccinations that are due, from the Preventive Care Agent's evidence-based schedule.</li>
+</ul>
+<p>Checklist items are worded as questions for the doctor, never as conclusions or diagnoses. The member can add, remove or reorder items before the visit.</p>
+<h3>Output and sharing</h3>
+<ul>
+  <li>Readable on screen and downloadable as a one-page PDF; printable for the doctor.</li>
+  <li>English first; Urdu with the multilingual enhancement.</li>
+  <li>Sharing with anyone outside the family account requires an explicit user action each time.</li>
+</ul>
+
+<h2>3.5 Post-visit capture <span class="new">NEW</span></h2>
+<ul>
+  <li>After the visit, the user opens the brief's checklist and marks each point as discussed or not discussed, and records the doctor's answer or instruction.</li>
+  <li>The user uploads the new prescription or reports; the Document Intelligence Agent extracts them as in §4.</li>
+  <li>Points not discussed are carried forward to the next visit's brief for that member.</li>
+  <li>New follow-up dates create reminders (§6). New or changed medicines trigger the medicine-based nutrient check (§5.3).</li>
+</ul>
+
+<h1>4. AI Document Intelligence</h1>
+<p>When a user uploads a prescription or test report, the Document Intelligence Agent should process it and return structured information for review.</p>
+<ul>
+  <li>Identify document type and, where available, patient name, doctor name, specialty, and document date.</li>
+  <li>Extract medicine names and dosage instructions exactly as written, without generating or changing instructions.</li>
+  <li>Map extracted brand names to their generic (active ingredient) names using a medicine reference list, so medicine-based nutrient guidance can be applied; show the mapping for user confirmation. <span class="new">NEW</span></li>
+  <li>Extract laboratory test names, values, units, and printed reference ranges.</li>
+  <li>Identify diagnoses only when explicitly documented by a clinician.</li>
+  <li>Associate extracted information with the selected family member.</li>
+  <li>Display confidence or uncertainty and request user verification where necessary.</li>
+  <li>Save verified data while retaining the original uploaded document.</li>
+</ul>
+<p><b>Data provenance:</b> Preserve whether information came from the original document, AI extraction, user confirmation, or a clinician's documented assessment. Do not treat these sources as interchangeable.</p>
+
+<h1>5. AI Nutrition and Food Recommendations</h1>
+<p>The Nutrition Agent uses verified medical information, current medications, dietary preferences, allergies, and structured nutritional references to prepare food suggestions and the weekly family menu. Recommendations should explain why a food is relevant and identify the source of nutrient information.</p>
+
+<h2>5.1 Example nutrient and food references <span class="new">UPDATED</span></h2>
+<p>Food sources are grouped by food type so suggestions can cover fruits, vegetables, nuts, meats and other groups, and be filtered by dietary preference (e.g. vegetarian) and allergies. Values come from a structured nutrient database, not from the AI model.</p>
+<table>
+  <tr><th style="width:12%">Nutrient</th><th>Fruits</th><th>Vegetables</th><th>Nuts / seeds</th><th>Meat / fish / eggs / dairy</th><th>Grains / legumes / other</th></tr>
+  <tr><td>Vitamin D</td><td>—</td><td>UV-exposed mushrooms</td><td>—</td><td>Fatty fish, egg yolks, fortified milk</td><td>Fortified cereals</td></tr>
+  <tr><td>Vitamin C</td><td>Guava, oranges, kiwi, strawberries</td><td>Bell peppers, broccoli, tomatoes</td><td>—</td><td>—</td><td>—</td></tr>
+  <tr><td>Vitamin E</td><td>Avocado, mango</td><td>Spinach</td><td>Almonds, sunflower seeds, peanuts</td><td>—</td><td>Wheat germ</td></tr>
+  <tr><td>Vitamin B12</td><td>—</td><td>—</td><td>—</td><td>Fish, eggs, milk, yogurt, meat, liver</td><td>Fortified foods</td></tr>
+  <tr><td>Vitamin B6</td><td>Bananas</td><td>Potatoes</td><td>Pistachios</td><td>Chicken, fish</td><td>Chickpeas</td></tr>
+  <tr><td>Folate</td><td>Oranges, papaya</td><td>Spinach, leafy greens, okra</td><td>Peanuts, sunflower seeds</td><td>Eggs, liver</td><td>Lentils, chickpeas, beans</td></tr>
+  <tr><td>Vitamin K</td><td>Kiwi, grapes</td><td>Spinach, mustard greens, broccoli, cabbage</td><td>Pine nuts, cashews</td><td>—</td><td>—</td></tr>
+  <tr><td>Iron</td><td>Dried apricots, dates</td><td>Spinach</td><td>Pumpkin seeds</td><td>Red meat, liver, chicken</td><td>Lentils, beans, chickpeas</td></tr>
+  <tr><td>Calcium</td><td>Figs, oranges</td><td>Leafy greens, okra</td><td>Almonds, sesame seeds</td><td>Milk, yogurt, cheese, small fish with bones</td><td>Calcium-set tofu</td></tr>
+  <tr><td>Potassium</td><td>Bananas, oranges, apricots</td><td>Potatoes, spinach, tomatoes</td><td>Almonds, pistachios</td><td>Milk, yogurt, fish</td><td>Lentils, beans</td></tr>
+  <tr><td>Magnesium</td><td>Bananas</td><td>Spinach, leafy greens</td><td>Almonds, cashews, pumpkin seeds</td><td>Yogurt</td><td>Whole grains, brown rice, beans</td></tr>
+  <tr><td>Zinc</td><td>—</td><td>Mushrooms</td><td>Pumpkin seeds, cashews</td><td>Meat, chicken, eggs, dairy</td><td>Chickpeas, whole grains</td></tr>
+  <tr><td>Omega-3</td><td>—</td><td>—</td><td>Walnuts, flaxseed, chia seeds</td><td>Salmon, sardines, mackerel</td><td>—</td></tr>
+  <tr><td>Fiber</td><td>Apples, guava, pears</td><td>Most vegetables</td><td>Chia seeds, almonds</td><td>—</td><td>Whole wheat, oats, lentils, beans</td></tr>
+</table>
+
+<h2>5.2 Recommendation workflow</h2>
+<ul>
+  <li>Retrieve the relevant verified result and medical history.</li>
+  <li>Check allergies, dietary restrictions, medications, and relevant medical conditions.</li>
+  <li>Check the medicine–nutrient reference for every active medicine (§5.3). <span class="new">NEW</span></li>
+  <li>Retrieve food nutrient information from a structured source.</li>
+  <li>Generate a practical meal or food suggestion with explanations.</li>
+  <li>Flag cases that require clinician review.</li>
+</ul>
+<p>Organic food preference can be an optional filter. The platform must not claim that organic produce inherently contains more vitamins than conventional produce. Food suggestions must not be presented as treatment or as a replacement for prescribed care.</p>
+
+<h2>5.3 Medicine-based nutrient guidance <span class="new">NEW</span></h2>
+<p>For each medicine a doctor has prescribed, the Nutrition Agent looks up, in a curated medicine–nutrient reference, the nutrients that medicine is known to affect and any food–medicine interactions. It then suggests fruits, vegetables, nuts, meats and other foods from §5.1 that fit the member's preferences and allergies.</p>
+<h3>Workflow</h3>
+<ul>
+  <li>A verified prescription, or a user-entered medicine, adds or updates the member's current medications.</li>
+  <li>The medicine's generic name is matched against the medicine–nutrient reference (master data maintained by an administrator, with a cited source for every entry, such as official drug labels or national health-agency nutrient fact sheets).</li>
+  <li>For each match the agent returns: nutrients that may be lowered, nutrients to keep steady, foods to separate in time from the medicine, and foods to avoid.</li>
+  <li>Matching foods are selected from the nutrient database and filtered by allergies, dietary preferences and other conditions (for example, a member with kidney disease must not get a "more potassium" suggestion).</li>
+  <li>The result shows the medicine, the reason, the suggested foods and the source, and adds a "discuss with your doctor or pharmacist" point to the next Visit Brief where relevant.</li>
+  <li>The Preventive Care Agent checks the output for unsupported claims before it is shown.</li>
+</ul>
+<h3>Example reference entries (for illustration; final content requires clinical review)</h3>
+<table>
+  <tr><th style="width:18%">Medicine (generic)</th><th style="width:24%">Possible nutrient effect / interaction</th><th style="width:32%">Food suggestion</th><th>Notes</th></tr>
+  <tr><td>Metformin</td><td>Long-term use may lower vitamin B12</td><td>Eggs, fish, milk, yogurt, meat; fortified foods for vegetarians</td><td>Add "ask whether B12 should be checked" to the Visit Brief</td></tr>
+  <tr><td>Proton-pump inhibitors (e.g. omeprazole)</td><td>Long-term use may lower B12 and magnesium</td><td>Fish, eggs, dairy; almonds, cashews, pumpkin seeds, leafy greens, whole grains</td><td>Do not suggest stopping the medicine</td></tr>
+  <tr><td>Thiazide / loop diuretics</td><td>May lower potassium and magnesium</td><td>Bananas, oranges, potatoes, spinach, lentils, nuts</td><td>Only if no condition or other medicine conflicts (see next row); clinician review flag</td></tr>
+  <tr><td>ACE inhibitors, ARBs, potassium-sparing diuretics</td><td>May raise potassium</td><td>Do not promote high-potassium foods or salt substitutes</td><td>Shows why rules must check all medicines together</td></tr>
+  <tr><td>Warfarin</td><td>Vitamin K affects how it works</td><td>Keep leafy-green intake steady week to week; no sudden large changes</td><td>Weekly menu keeps vitamin K-rich dishes consistent</td></tr>
+  <tr><td>Levothyroxine</td><td>Calcium-rich and iron-rich foods, soy and coffee can reduce absorption</td><td>Follow the timing instructions on the prescription</td><td>Timing reminder only; no dose advice</td></tr>
+  <tr><td>Some antibiotics (tetracyclines, ciprofloxacin)</td><td>Milk and calcium reduce absorption</td><td>Take apart from dairy as instructed</td><td>Applies only during the course</td></tr>
+  <tr><td>Certain statins (e.g. simvastatin, atorvastatin)</td><td>Grapefruit can raise blood levels</td><td>Avoid grapefruit and its juice</td><td>Other citrus such as oranges is not affected</td></tr>
+  <tr><td>Long-term corticosteroids (e.g. prednisolone)</td><td>Bone health: calcium and vitamin D needs</td><td>Milk, yogurt, fortified foods, leafy greens, fatty fish; lower-salt dishes</td><td>Clinician review flag</td></tr>
+  <tr><td>Isoniazid</td><td>May lower vitamin B6</td><td>Chickpeas, bananas, potatoes, fish, chicken</td><td>Doctor usually prescribes B6; do not suggest a dose</td></tr>
+</table>
+<h3>Rules</h3>
+<ul>
+  <li>Never suggest supplement doses, starting or stopping a supplement, or changing, stopping or re-timing a medicine beyond what the prescription says.</li>
+  <li>Only use entries from the curated reference; if a medicine is not in the reference, say so instead of generating guidance.</li>
+  <li>Evaluate all of the member's active medicines and conditions together before suggesting any food.</li>
+</ul>
+
+<h2>5.4 Weekly family meal menu <span class="new">NEW</span></h2>
+<p>Once a week, the Nutrition Agent prepares a 7-day menu for the whole family, based on the family tree. The menu is one generic menu that all age groups in the household can eat, so the family cooks once, with short adjustment notes per member.</p>
+<h3>Inputs</h3>
+<ul>
+  <li>Members living in the household (from the family tree) and their ages / age groups.</li>
+  <li>Allergies (a severe allergy of any member removes that food from the shared menu), dietary preferences and restrictions.</li>
+  <li>Verified conditions and medicine-based guidance (§5.3) of each member.</li>
+  <li>Family settings: regional cuisine, weekly budget, number of meals, seasonal produce.</li>
+</ul>
+<h3>Output</h3>
+<ul>
+  <li>A 7-day table with breakfast, lunch, dinner and snacks, using simple home-cooked dishes.</li>
+  <li>For each day, the key nutrients covered and which food groups (fruits, vegetables, nuts, meat/fish/eggs/dairy, grains/legumes) are included.</li>
+  <li>Per-member adjustment notes, for example:
+    <ul>
+      <li>Infants and toddlers: soft or mashed textures, less salt and no added sugar; no honey under 12 months; no whole nuts for young children (ground or as butter instead).</li>
+      <li>Older adults: softer textures where needed, lower salt.</li>
+      <li>Members with diabetes: smaller portion of rice/bread, more vegetables and lentils.</li>
+      <li>Members on warfarin: keep leafy-green portions steady through the week.</li>
+    </ul>
+  </li>
+  <li>A combined weekly grocery list.</li>
+</ul>
+<h3>Sharing and interaction</h3>
+<ul>
+  <li>Shared with the family every week on a chosen day by in-app notification and email (WhatsApp later).</li>
+  <li>Users can swap a dish, mark meals as cooked, and regenerate a day or the whole week.</li>
+  <li>The menu is general healthy-eating guidance for the family, labelled as such, and not a medical diet plan. Members with conditions that need a specific diet are flagged for clinician or dietitian review.</li>
+</ul>
+
+<h1>6. Proactive Health Notifications</h1>
+<p>The platform should generate relevant, personalized notifications for individual family members. Notifications may use verified medical context, clinician instructions, upcoming appointments, user-selected routines, and relevant local weather information.</p>
+<h2>6.1 Notification categories</h2>
+<ul>
+  <li>Doctor appointment and follow-up reminders.</li>
+  <li>Visit Brief ready before an upcoming appointment. <span class="new">NEW</span></li>
+  <li>Medication reminders based only on a user- or clinician-entered schedule.</li>
+  <li>Food–medicine timing reminders taken from the prescription (e.g. "take apart from milk"). <span class="new">NEW</span></li>
+  <li>Dietary and hydration reminders where appropriate.</li>
+  <li>Weekly family meal menu and grocery list. <span class="new">NEW</span></li>
+  <li>General preventive-care information.</li>
+  <li>Weather-related general precautions.</li>
+  <li>User-configured wellness reminders.</li>
+</ul>
+<h2>6.2 Daily workflow</h2>
+<ul>
+  <li>A scheduler triggers the daily workflow.</li>
+  <li>The Orchestrator retrieves active family profiles and preferences.</li>
+  <li>Medical Records Agent retrieves relevant verified information.</li>
+  <li>Visit Summary Agent prepares briefs for appointments in the next 24 hours. <span class="new">NEW</span></li>
+  <li>Nutrition Agent checks applicable food recommendations and, on the weekly menu day, prepares the family menu. <span class="new">UPDATED</span></li>
+  <li>Weather Agent retrieves local weather conditions when enabled.</li>
+  <li>Preventive Care Agent checks evidence-based, relevant precautions.</li>
+  <li>Notification Agent prepares notifications and applies safety rules.</li>
+  <li>Notifications are delivered according to user preferences and logged.</li>
+</ul>
+<p><b>Safety restriction:</b> Weather changes must not be used to invent medical predictions. For example, the system must not claim that cold weather will cause bone pain or urinary problems. It may provide general precautions and only connect health advice to a condition when there is an evidence-based reason.</p>
+
+<h1>7. Multi-Agent AI Architecture</h1>
+<p>The platform should use a central orchestrator and specialized agents. Agents should retrieve information through approved tools, return structured results, and operate within explicit permissions.</p>
+<table>
+  <tr><th style="width:24%">Agent</th><th>Responsibilities / tools</th></tr>
+  <tr><td>Orchestrator</td><td>Plans tasks, selects agents, manages workflow state, retries, and approval steps.</td></tr>
+  <tr><td>Document Intelligence</td><td>OCR, PDF/image parsing, field extraction, brand-to-generic medicine mapping, confidence and source tracking.</td></tr>
+  <tr><td>Medical Records</td><td>Database retrieval, member history, verified results, visits and follow-ups, family-tree history lookup.</td></tr>
+  <tr class="newrow"><td>Visit Summary <span class="new">NEW</span></td><td>Builds the pre-visit brief: specialty-filtered history, results and trends, current medicines, family history, discussion checklist with source links; records post-visit outcomes and carries open points forward.</td></tr>
+  <tr><td>Nutrition</td><td>Structured nutrient database, medicine–nutrient reference, dietary constraints, meal suggestions and explanations, weekly family menu and grocery list.</td></tr>
+  <tr><td>Weather</td><td>Weather API retrieval and general environmental context.</td></tr>
+  <tr><td>Preventive Care</td><td>Evidence-based references, relevant precautions, age-based screening schedule, uncertainty and clinician-review flags; validates Visit Brief and nutrition output.</td></tr>
+  <tr><td>Notification</td><td>Scheduler, email/push delivery, preferences, delivery status and audit trail.</td></tr>
+</table>
+
+<h2>7.1 Example agent workflow</h2>
+<p>A family member uploads a laboratory report containing a low vitamin D result.</p>
+<ul>
+  <li>Document Agent extracts the test name, result, unit, reference range, and date.</li>
+  <li>User reviews and confirms the extracted data.</li>
+  <li>Medical Records Agent stores the verified result and links it to the original report.</li>
+  <li>Nutrition Agent retrieves suitable food sources and checks allergies and restrictions.</li>
+  <li>Weather Agent retrieves local weather only if relevant to the configured notification workflow.</li>
+  <li>Preventive Care Agent checks the recommendation for unsupported claims and flags medical decisions for clinician review.</li>
+  <li>Notification Agent prepares an informational reminder and records the delivery.</li>
+</ul>
+
+<h2>7.2 Example agent workflow: doctor visit <span class="new">NEW</span></h2>
+<p>The mother has a cardiologist follow-up tomorrow and takes a blood-pressure medicine.</p>
+<ul>
+  <li>Scheduler finds the appointment; Orchestrator starts the visit workflow.</li>
+  <li>Medical Records Agent retrieves her BP-related results, previous cardiology visits, open follow-ups and current medicines.</li>
+  <li>Medical Records Agent reads the family tree: her father had hypertension and a heart attack at 60 (first-degree).</li>
+  <li>Nutrition Agent checks the medicine–nutrient reference for her BP medicine and returns any food cautions.</li>
+  <li>Visit Summary Agent builds the brief and discussion checklist; Preventive Care Agent validates the wording.</li>
+  <li>Notification Agent sends "Visit Brief ready"; after the visit the user records discussed points and uploads the new prescription, which restarts extraction and nutrient checks.</li>
+</ul>
+<p>This is agentic AI because the system coordinates tool-using agents, retrieves and updates data, follows conditional workflows, and produces permitted actions—not merely a single response to a prompt.</p>
+
+<h1>8. Technology Stack and Deployment</h1>
+<table>
+  <tr><th style="width:28%">Layer</th><th>Recommended technology</th></tr>
+  <tr><td>Frontend</td><td>Next.js, React, TypeScript</td></tr>
+  <tr><td>UI</td><td>Tailwind CSS and shadcn/ui</td></tr>
+  <tr><td>Backend API</td><td>Python FastAPI</td></tr>
+  <tr><td>Agent orchestration</td><td>LangGraph</td></tr>
+  <tr><td>Database</td><td>Supabase PostgreSQL</td></tr>
+  <tr><td>Document storage</td><td>Supabase Storage</td></tr>
+  <tr><td>Authentication</td><td>Supabase Auth</td></tr>
+  <tr class="newrow"><td>AI model <span class="new">UPDATED</span></td><td>Claude models through the SSI LiteLLM gateway (OpenAI-compatible API): Claude Sonnet 5.5 as the main model, Claude Haiku as the fast model. Provider, base URL, key and model names are configuration, not code (§8.2)</td></tr>
+  <tr><td>OCR / extraction</td><td>Configurable OCR or document AI provider</td></tr>
+  <tr><td>Nutrient and medicine references <span class="new">NEW</span></td><td>Structured nutrient database and curated medicine–nutrient reference stored as master data, with source citations</td></tr>
+  <tr><td>PDF generation <span class="new">NEW</span></td><td>Server-side PDF rendering for Visit Briefs and weekly menus</td></tr>
+  <tr><td>Weather</td><td>Configurable weather API</td></tr>
+  <tr><td>Scheduling</td><td>Vercel Cron or an external scheduler calling the backend</td></tr>
+  <tr><td>Notifications</td><td>Email and/or Web Push provider</td></tr>
+  <tr><td>Deployment</td><td>Next.js on Vercel; FastAPI on Python-compatible hosting</td></tr>
+</table>
+
+<h2>8.1 Environment configuration</h2>
+<p>Do not hardcode service credentials, model identifiers, endpoints, or provider-specific settings. Keep secrets in backend environment variables or a secrets manager.</p>
+<pre># LLM gateway (see 8.2)
+AI_PROVIDER=litellm
+AI_BASE_URL=                     # LiteLLM gateway URL (secret settings only)
+AI_API_KEY=                      # personal LiteLLM key - secret, never commit
+AI_MODEL_MAIN=claude-sonnet-5-5  # planning, reasoning, tool use
+AI_MODEL_FAST=claude-haiku       # simple steps, sub-agents (Haiku 5.5 at gateway)
+AI_MODEL_ORCHESTRATOR=${AI_MODEL_MAIN}
+AI_MODEL_DOCUMENT=${AI_MODEL_MAIN}
+AI_MODEL_VISIT_SUMMARY=${AI_MODEL_MAIN}
+AI_MODEL_NUTRITION=${AI_MODEL_MAIN}
+AI_MODEL_PREVENTIVE_CARE=${AI_MODEL_MAIN}
+AI_MODEL_WEATHER=${AI_MODEL_FAST}
+AI_MODEL_NOTIFICATION=${AI_MODEL_FAST}
+AI_TEMPERATURE=0.2
+AI_MAX_TOKENS=4096
+AI_REQUEST_TIMEOUT_SECONDS=60
+AI_MAX_RETRIES=2
+AI_FALLBACK_MODEL=${AI_MODEL_FAST}
+
+SUPABASE_URL=
+SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+
+STORAGE_PROVIDER=supabase
+STORAGE_BUCKET=family-health-documents
+
+WEATHER_PROVIDER=
+WEATHER_API_KEY=
+
+NOTIFICATION_PROVIDER=
+EMAIL_API_KEY=
+
+AGENT_MAX_ITERATIONS=5
+AGENT_TIMEOUT_SECONDS=60
+ENABLE_WEATHER_AGENT=true
+ENABLE_NUTRITION_AGENT=true
+ENABLE_PROACTIVE_NOTIFICATIONS=true
+ENABLE_VISIT_SUMMARY_AGENT=true
+ENABLE_WEEKLY_MEAL_MENU=true
+WEEKLY_MENU_DAY=sunday
+VISIT_BRIEF_LEAD_HOURS=24
+
+FRONTEND_URL=
+BACKEND_URL=
+ENVIRONMENT=development</pre>
+<p>Never expose the Supabase service-role key or AI provider secrets in browser/client-side code.</p>
+
+<h2>8.2 LLM configuration (LiteLLM gateway) <span class="new">NEW</span></h2>
+<p>The platform reaches Claude models through the SSI LiteLLM gateway. The backend sends every AI request to LiteLLM with the team's personal API key, and LiteLLM forwards it to Claude. LiteLLM uses an OpenAI-compatible API, so the backend uses one OpenAI-compatible client (for example LangChain's <code>ChatOpenAI</code> in LangGraph) pointed at <code>AI_BASE_URL</code>.</p>
+<table>
+  <tr><th style="width:22%">Setting</th><th style="width:36%">Value for the Agent-A-Thon</th><th>Purpose</th></tr>
+  <tr><td>AI_PROVIDER</td><td>litellm</td><td>Selects the gateway client; another provider can be added later without code changes in the agents</td></tr>
+  <tr><td>AI_BASE_URL</td><td>Gateway URL provided by the organisers (kept in secret settings, not in the repository)</td><td>LiteLLM endpoint</td></tr>
+  <tr><td>AI_API_KEY</td><td>Personal LiteLLM key (secret)</td><td>Kept only in backend environment / secrets manager; never in the repository, frontend, logs or this document</td></tr>
+  <tr><td>AI_MODEL_MAIN</td><td>claude-sonnet-5-5</td><td>Main model: planning, reasoning, tool use</td></tr>
+  <tr><td>AI_MODEL_FAST</td><td>claude-haiku (Haiku 5.5 at the gateway)</td><td>Fast, low-cost model for simple steps and sub-agents</td></tr>
+</table>
+<p>Model names must match exactly the names exposed by the LiteLLM gateway.</p>
+<h3>Default model per agent (each overridable by its own variable)</h3>
+<table>
+  <tr><th style="width:24%">Agent</th><th style="width:18%">Default</th><th>Reason</th></tr>
+  <tr><td>Orchestrator</td><td>Main (Sonnet)</td><td>Planning and tool selection</td></tr>
+  <tr><td>Document Intelligence</td><td>Main (Sonnet)</td><td>Accuracy on prescriptions and lab reports</td></tr>
+  <tr><td>Visit Summary</td><td>Main (Sonnet)</td><td>Combines history, family tree and results into the brief</td></tr>
+  <tr><td>Nutrition</td><td>Main (Sonnet)</td><td>Must weigh medicines, conditions and allergies together; builds the weekly menu</td></tr>
+  <tr><td>Preventive Care</td><td>Main (Sonnet)</td><td>Safety validation of other agents' output</td></tr>
+  <tr><td>Weather</td><td>Fast (Haiku)</td><td>Simple retrieval and short text</td></tr>
+  <tr><td>Notification</td><td>Fast (Haiku)</td><td>Formatting short messages</td></tr>
+</table>
+<h3>Requirements</h3>
+<ul>
+  <li>All model access goes through one backend LLM client module that reads these settings; agents ask for a role ("main" or "fast") or their own agent setting, never a hard-coded model name.</li>
+  <li>Switching gateway, key or model must need only a configuration change and restart, with no code change.</li>
+  <li>Timeouts, retries and a fallback model are configurable; a failed call is retried, then falls back, then the Orchestrator records the failure.</li>
+  <li>Each agent run logs the model name, token usage and latency in <code>agent_runs</code> (never the API key).</li>
+  <li>Provide an <code>.env.example</code> with all variables and an empty <code>AI_API_KEY</code>; the real <code>.env</code> is git-ignored.</li>
+</ul>
+
+<h1>9. Initial Database Design</h1>
+<table>
+  <tr><th style="width:30%">Entity / table</th><th>Purpose</th></tr>
+  <tr><td>families</td><td>Family account and configuration (incl. cuisine, budget, menu day)</td></tr>
+  <tr><td>family_members</td><td>Individual member profiles</td></tr>
+  <tr><td>relationships</td><td>Family relationships, tree structure and blood-relative degree</td></tr>
+  <tr class="newrow"><td>relatives <span class="new">NEW</span></td><td>Non-member relatives on the tree (name, relationship, living/deceased)</td></tr>
+  <tr class="newrow"><td>family_medical_history <span class="new">NEW</span></td><td>Conditions of relatives, age of onset, source and verification status</td></tr>
+  <tr><td>doctors</td><td>Doctor names and specialties</td></tr>
+  <tr><td>doctor_visits</td><td>Doctor visit and follow-up records, reason for visit</td></tr>
+  <tr class="newrow"><td>visit_briefs <span class="new">NEW</span></td><td>Generated pre-visit summaries, version, sources used, generated PDF</td></tr>
+  <tr class="newrow"><td>visit_discussion_points <span class="new">NEW</span></td><td>Checklist items, origin rule, discussed status, doctor's answer, carried-forward flag</td></tr>
+  <tr><td>medical_documents</td><td>Original uploaded files and metadata</td></tr>
+  <tr><td>extracted_medical_data</td><td>Structured AI-extracted information and confidence</td></tr>
+  <tr><td>medical_conditions</td><td>Verified or clinician-documented conditions</td></tr>
+  <tr><td>lab_results</td><td>Test values, units, ranges, dates and source document</td></tr>
+  <tr><td>medications</td><td>Prescribed medicine details, generic name and schedule as recorded</td></tr>
+  <tr class="newrow"><td>medicine_reference <span class="new">NEW</span></td><td>Master data: brand-to-generic mapping</td></tr>
+  <tr class="newrow"><td>medication_nutrient_interactions <span class="new">NEW</span></td><td>Master data: generic medicine, affected nutrient or food, effect, guidance, source citation, review date</td></tr>
+  <tr class="newrow"><td>food_nutrients <span class="new">NEW</span></td><td>Structured nutrient values per food, food group and source</td></tr>
+  <tr><td>allergies</td><td>Member allergy records</td></tr>
+  <tr><td>dietary_preferences</td><td>Food preferences and restrictions</td></tr>
+  <tr><td>nutrition_recommendations</td><td>AI-generated suggestions and references</td></tr>
+  <tr class="newrow"><td>meal_plans <span class="new">NEW</span></td><td>Weekly family menus, week, status and shared date</td></tr>
+  <tr class="newrow"><td>meal_plan_items <span class="new">NEW</span></td><td>Day, meal, dish, ingredients, per-member adjustment notes, grocery list</td></tr>
+  <tr><td>health_notifications</td><td>Notification content, status and timestamps</td></tr>
+  <tr><td>notification_preferences</td><td>Member/family notification settings</td></tr>
+  <tr><td>agent_runs</td><td>Agent execution history, status and tool trace</td></tr>
+  <tr><td>audit_logs</td><td>Security-sensitive access and change events</td></tr>
+</table>
+<p>All member records must be scoped to the correct family. Store original documents separately from extracted data. Preserve source document references, extraction confidence, verification status, user corrections, and timestamps.</p>
+
+<h1>10. Security, Privacy and Medical Safety</h1>
+<ul>
+  <li>Encrypt data in transit and at rest.</li>
+  <li>Enforce family-level data isolation at the API and database layers.</li>
+  <li>Maintain audit logs for sensitive access and changes.</li>
+  <li>Use private document storage and short-lived signed access links.</li>
+  <li>Require user verification for uncertain document extraction.</li>
+  <li>Clearly label doctor-provided, user-confirmed, extracted, and AI-generated information.</li>
+  <li>Do not diagnose, prescribe, change medication, or advise stopping treatment.</li>
+  <li>Do not autonomously generate medication or supplement dosages.</li>
+  <li>Do not interpret lab results without units, reference ranges, and relevant context.</li>
+  <li>Visit Briefs present recorded facts and questions for the doctor only; they must not state a diagnosis, risk score or prediction. <span class="new">NEW</span></li>
+  <li>Family history is shown as context, not as a prediction that the member has or will develop a condition. <span class="new">NEW</span></li>
+  <li>Medicine-based nutrient guidance uses only the curated, cited reference; unknown medicines produce no guidance. <span class="new">NEW</span></li>
+  <li>The weekly menu is general family guidance, not a therapeutic diet; it must respect every member's allergies and age-specific food-safety rules. <span class="new">NEW</span></li>
+  <li>Sharing a Visit Brief or menu outside the family requires explicit user action and is logged. <span class="new">NEW</span></li>
+  <li>Provide notification preferences, opt-out, and account data controls.</li>
+  <li>Apply appropriate guardian consent and safeguards for children's records.</li>
+  <li>Use synthetic medical information for hackathon demonstrations.</li>
+</ul>
+<p>Before a public launch, assess applicable privacy, data protection, medical software, and healthcare regulations in each target market. Obtain qualified clinical and legal review, including review of the medicine–nutrient reference.</p>
+
+<h1>11. MVP Scope and Priorities</h1>
+<table>
+  <tr><th style="width:18%">Priority</th><th>Features</th></tr>
+  <tr><td>P0 – Must have</td><td>Family login, member profiles, family tree with family medical history, doctor specialty dropdown, document upload, AI extraction, user verification, medical timeline, orchestrator, Nutrition Agent, medicine-based nutrient guidance, pre-visit doctor summary (Visit Brief) with discussion checklist, notification workflow, synthetic demo data, safety rules.</td></tr>
+  <tr><td>P1 – Should have</td><td>Weekly family meal menu and grocery list, post-visit capture and carry-forward, Visit Brief PDF export, weather integration, appointment reminders, daily notifications, agent execution dashboard, email/web push.</td></tr>
+  <tr><td>P2 – Later</td><td>Separate member logins, mobile apps, WhatsApp notifications (incl. weekly menu), wearable integrations, health analytics, provider integrations.</td></tr>
+</table>
+
+<h2>11.1 Hackathon demonstration scenario</h2>
+<p>Use a fully synthetic family with the following sample profiles:</p>
+<table>
+  <tr><th style="width:16%">Member</th><th style="width:8%">Age</th><th>Synthetic demo scenario</th></tr>
+  <tr><td>Grandfather (non-member relative)</td><td>—</td><td>Recorded on the family tree with type 2 diabetes and hypertension <span class="new">NEW</span></td></tr>
+  <tr><td>Father</td><td>58</td><td>Sample report with a low vitamin D result; sample prescription with metformin → B12 food guidance and Visit Brief point</td></tr>
+  <tr><td>Mother</td><td>52</td><td>Follow-up appointment reminder for a blood-pressure review; Visit Brief generated for the cardiologist visit</td></tr>
+  <tr><td>Son</td><td>5</td><td>Routine pediatric visit</td></tr>
+  <tr><td>Daughter</td><td>1</td><td>Routine vaccination reminder; infant notes in weekly menu</td></tr>
+</table>
+<p>Demonstration sequence: father uploads a sample report; Document Agent extracts the result; user verifies it; Medical Records Agent updates the profile; Nutrition Agent creates a food suggestion and the medicine-based guidance for metformin; Visit Summary Agent prepares the mother's cardiology Visit Brief using her records and the family tree; Nutrition Agent generates the weekly family menu suitable for ages 1 to 58; Weather Agent retrieves the configured location's weather; Preventive Care Agent validates the content; Notification Agent creates a daily reminder; the dashboard displays the result and agent execution history.</p>
+<p>All sample values and scenarios must be visibly labeled as synthetic and must not be represented as real diagnoses.</p>
+
+<h1>12. Development Roadmap</h1>
+<table>
+  <tr><th style="width:9%">Phase</th><th>Deliverable</th><th style="width:12%">Priority</th></tr>
+  <tr><td>1</td><td>Authentication, family profiles and family tree with family medical history</td><td>P0</td></tr>
+  <tr><td>2</td><td>Doctor visits and document uploads</td><td>P0</td></tr>
+  <tr><td>3</td><td>OCR and medical data extraction with verification, brand-to-generic medicine mapping</td><td>P0</td></tr>
+  <tr><td>4</td><td>Nutrition Agent, structured nutrient references and medicine–nutrient reference</td><td>P0</td></tr>
+  <tr><td>5</td><td>Orchestrator and multi-agent workflow</td><td>P0</td></tr>
+  <tr class="newrow"><td>6</td><td>Visit Summary Agent: pre-visit brief and discussion checklist <span class="new">NEW</span></td><td>P0</td></tr>
+  <tr class="newrow"><td>7</td><td>Weekly family meal menu, grocery list, post-visit capture <span class="new">NEW</span></td><td>P1</td></tr>
+  <tr><td>8</td><td>Daily notification system</td><td>P1</td></tr>
+  <tr><td>9</td><td>Weather integration</td><td>P1</td></tr>
+  <tr><td>10</td><td>Advanced medical history and analytics</td><td>P2</td></tr>
+</table>
+
+<h1>13. MVP Acceptance Criteria</h1>
+<ul>
+  <li>A user can create and access a family account.</li>
+  <li>A user can add multiple family members and relationships.</li>
+  <li>Each member has an independent health profile.</li>
+  <li>A user can record conditions for relatives on the family tree, and they appear as family history for blood relatives only. <span class="new">NEW</span></li>
+  <li>A user can upload a prescription or laboratory report.</li>
+  <li>The Document Agent extracts structured information.</li>
+  <li>The user can verify or correct extracted information.</li>
+  <li>Verified information appears in the correct member's medical history.</li>
+  <li>For an upcoming visit, the Visit Summary Agent produces a brief containing the member snapshot, current medicines, relevant results, previous visits, family history and a discussion checklist, with every item linked to its source. <span class="new">NEW</span></li>
+  <li>The Nutrition Agent generates food suggestions that consider available restrictions and allergies.</li>
+  <li>For a prescribed medicine in the reference, the Nutrition Agent returns the affected nutrients, food suggestions by food group, cautions and source; for an unknown medicine it returns no guidance. <span class="new">NEW</span></li>
+  <li>The Nutrition Agent generates a 7-day family menu that excludes every member's allergens and includes age-specific notes. <span class="new">NEW</span></li>
+  <li>The Weather Agent can retrieve configured local weather when enabled.</li>
+  <li>The Notification Agent creates personalized notifications.</li>
+  <li>The Orchestrator coordinates the workflow and handles failures.</li>
+  <li>Agent execution logs demonstrate real tool calls and collaboration.</li>
+  <li>Family-level data isolation and basic audit logging are implemented.</li>
+</ul>
+
+<h1>14. Success Metrics</h1>
+<ul>
+  <li>Number of registered families and active family members.</li>
+  <li>Number of medical documents processed.</li>
+  <li>Document extraction accuracy and user correction rate.</li>
+  <li>Number of verified medical records.</li>
+  <li>Nutrition recommendation acceptance and feedback.</li>
+  <li>Visit Briefs generated per doctor visit, and share of discussion points marked as discussed. <span class="new">NEW</span></li>
+  <li>Weekly menus opened, meals marked as cooked, and dish swap rate. <span class="new">NEW</span></li>
+  <li>Notification delivery success rate.</li>
+  <li>Appointment follow-up completion rate.</li>
+  <li>Agent workflow success rate and average execution time.</li>
+</ul>
+
+<h1>15. Future Enhancements</h1>
+<ul>
+  <li>Separate family member accounts and granular permissions.</li>
+  <li>Android and iOS mobile applications.</li>
+  <li>WhatsApp notifications, including weekly menu sharing.</li>
+  <li>Doctor and clinic appointment integrations, including sending the Visit Brief directly to the clinic.</li>
+  <li>Wearable device integration.</li>
+  <li>Blood pressure and glucose tracking.</li>
+  <li>Medical report comparison over time.</li>
+  <li>Advanced family health analytics.</li>
+  <li>English and Urdu multilingual support.</li>
+  <li>Clinician-reviewed nutrition plans and healthcare-provider integrations.</li>
+  <li>Dietitian-reviewed condition-specific meal plans.</li>
+</ul>
+
+<h1>16. Product Positioning and Final Recommendation</h1>
+<p>Build Family Health Companion as an agentic family healthcare management and preventive wellness platform. The strongest hackathon demonstration is one complete, observable workflow: a member uploads a medical report, AI extracts information, the user verifies it, the system updates the health timeline, agents prepare an appropriately constrained nutrition suggestion, a Visit Brief is ready before the next doctor visit, the family receives its weekly menu, and the notification workflow delivers a personalized reminder.</p>
+<p>The product should be judged on reliable document handling, traceable health records, useful personalization, proactive workflows, and visible agent tool execution—not on making unsupported medical claims.</p>
+<div class="end"><b>End of document</b> · Family Health Companion · PRD v1.1</div>
+
+</body>
+</html>

@@ -1,0 +1,7 @@
+.venv
+.env
+storage
+tests
+__pycache__
+.pytest_cache
+ACCOUNT_PASSWORD_RESET.txt

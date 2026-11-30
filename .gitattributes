@@ -1,0 +1,7 @@
+# consistent line endings in the repository
+* text=auto
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.pdf binary
+*.png binary
+*.ico binary

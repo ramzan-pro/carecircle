@@ -1,0 +1,21 @@
+# Local Postgres for development. Same schema runs on Supabase PostgreSQL later.
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: fhc-postgres
+    environment:
+      POSTGRES_USER: fhc
+      POSTGRES_PASSWORD: fhc_local_dev
+      POSTGRES_DB: family_health
+    ports:
+      - "5433:5432"
+    volumes:
+      - fhc_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fhc -d family_health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  fhc_pgdata:
