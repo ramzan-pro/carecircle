@@ -150,7 +150,19 @@ End-to-end API tests (re-seed the demo family): family tree history, upload → 
 
 ## Deploying (public URL)
 
-All free tiers:
+**Live:** website https://carecircle-gold.vercel.app · backend https://carecircle-fnte.vercel.app (health: `/api/health`).
+
+**Current setup — everything on Vercel (free, no card) + Neon:**
+
+| Part | Vercel project | Settings |
+|---|---|---|
+| Website | root directory `frontend` | `NEXT_PUBLIC_API_URL` = backend address |
+| Backend (serverless mode) | root directory `backend` (FastAPI, `index.py`, region `sin1`) | `DATABASE_URL`, `AI_BASE_URL`, `AI_API_KEY`, `AI_PROVIDER`, `AI_MODEL_MAIN`, `AI_MODEL_FAST`, `FRONTEND_URL`, `JWT_SECRET`, `CRON_SECRET`, `ENVIRONMENT` |
+| Database | Neon free Postgres (Singapore) | tables are created on first start |
+
+On Vercel the backend runs AI work inside each request, keeps uploaded files and jobs in Postgres, and runs the daily agents via Vercel Cron (`backend/vercel.json`, 07:00 Pakistan time). Rate limits are kept per running instance, so on serverless they are approximate.
+
+**Alternative — always-on server (Docker):**
 
 | Part | Host | Notes |
 |---|---|---|
